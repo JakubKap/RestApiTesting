@@ -2,7 +2,10 @@ package com.example.demo.student;
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
@@ -13,13 +16,16 @@ public class StudentController {
     private final StudentService studentService;
 
     @GetMapping
-    public List<Student> getAllStudents() {
-        return studentService.getAllStudents();
+    public ResponseEntity<List<Student>> getAllStudents() {
+        return ResponseEntity
+                .ok()
+                .body(studentService.getAllStudents());
     }
 
     @PostMapping
-    public void addStudent(@Valid @RequestBody Student student) {
-        studentService.addStudent(student);
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<Student> addStudent(@Valid @RequestBody Student student) {
+        return new ResponseEntity<>(studentService.addStudent(student), HttpStatus.CREATED);
     }
 
     @DeleteMapping(path = "{studentId}")
