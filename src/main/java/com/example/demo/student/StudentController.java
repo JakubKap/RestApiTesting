@@ -33,4 +33,10 @@ public class StudentController {
             @PathVariable("studentId") Long studentId) {
         studentService.deleteStudent(studentId);
     }
+
+    @PutMapping
+    public ResponseEntity<Student> updateStudent(@RequestBody Student student, @PathVariable("id") Long id) {
+        Student studentAfterUpdate = studentService.updateStudent(student, id);
+        return new ResponseEntity<>(student, HttpStatus.OK);
+    }
 }

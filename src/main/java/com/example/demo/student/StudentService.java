@@ -36,4 +36,8 @@ public class StudentService {
         }
         studentRepository.deleteById(studentId);
     }
+
+    public Student updateStudent(Student student, Long studentId) {
+        return student;
+    }
 }
