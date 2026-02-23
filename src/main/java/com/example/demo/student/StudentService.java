@@ -40,4 +40,8 @@ public class StudentService {
     public Student updateStudent(Student student, Long studentId) {
         return student;
     }
+
+    public Student getStudentById(Long id) {
+        return new Student();
+    }
 }

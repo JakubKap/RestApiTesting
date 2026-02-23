@@ -18,9 +18,9 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.List;
 
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 
 @WebMvcTest(controllers = StudentController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -76,5 +76,51 @@ public class StudentControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.size()", CoreMatchers.is(listOfStudents.size())));
 
+    }
+
+    @Test
+    public void testReturningASpecificStudent() throws Exception {
+        final Long studentId = 1L;
+        when(studentService.getStudentById(studentId)).thenReturn(student2);
+
+
+        ResultActions response = mockMvc.perform(get("/api/v1/students/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(student2))
+        );
+
+        response
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.name", CoreMatchers.is(student2.getName())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.email", CoreMatchers.is(student2.getEmail())));
+    }
+
+    @Test
+    public void testUpdatingASpecificStudent() throws Exception {
+        final Long studentId = 1L;
+        when(studentService.updateStudent(student1, studentId)).thenReturn(student1);
+
+
+        ResultActions response = mockMvc.perform(put("/api/v1/students/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(student1))
+        );
+
+        response
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.name", CoreMatchers.is(student1.getName())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.email", CoreMatchers.is(student1.getEmail())));
+    }
+
+    @Test
+    public void testDeletingASpecificStudent() throws Exception {
+        final Long studentId = 1L;
+        doNothing().when(studentService).deleteStudent(studentId);
+
+        ResultActions response = mockMvc.perform(delete("/api/v1/students/1")
+                .contentType(MediaType.APPLICATION_JSON));
+
+        response
+                .andExpect(MockMvcResultMatchers.status().isOk());
     }
 }
